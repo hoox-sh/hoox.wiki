@@ -1,55 +1,122 @@
-# 🧪 Testing
+# Development Guide
 
-> Validating functionality of Hoox workers
+> Guide for developing and testing Hoox workers
 
-## Overview
+## Quick Reference
 
-We use **Bun**'s native test runner (`bun test`) to validate the logic of our Cloudflare® Workers. Testing serverless edge functions requires a combination of unit tests and integration tests that mock Cloudflare®'s bindings (KV, D1, Service Bindings).
-
-## Running Tests
-
-To run the test suite for all workers:
+### Commands
 
 ```bash
+# Install dependencies
+bun install
+
+# Run tests
 bun test
+
+# Run tests in watch mode
+bun test:watch
+
+# Local development
+bunx wrangler dev
+
+# Deploy to Cloudflare
+bunx wrangler deploy
+
+# Generate types
+bunx wrangler types
+
+# View logs
+bunx wrangler tail
 ```
 
-To run tests for a specific worker via the management script:
+### Per Worker
+
+Each worker follows the same patterns:
 
 ```bash
-bun run scripts/manage.ts workers test hoox
+cd workers/<worker-name>
+bun install
+bun test
+bunx wrangler dev
 ```
 
-## Mocking Bindings
+## Test Coverage
 
-Cloudflare® bindings must be mocked during local testing. We typically use standard JavaScript stubs to mock `env.SERVICE.fetch` or `env.KV.get`.
+| Worker | Tests | Status |
+|---|---|---|
+| agent-worker | 13 | ✓ Passing |
+| dashboard-worker | 11 | ✓ Passing |
+| d1-worker | 6 | ✓ Passing |
+| trade-worker | 13 | ✓ Passing |
+| hoox | - | - |
+| telegram-worker | - | - |
 
-Example of mocking a Service Binding in a unit test:
+## Testing Patterns
+
+### Mocking Bindings
 
 ```typescript
-import { describe, it, expect } from "bun:test";
+import { describe, expect, test, beforeEach } from "bun:test";
 
-describe("hoox Gateway", () => {
-  it("should forward trade requests to trade-worker", async () => {
-    // Mock the environment
-    const mockEnv = {
-      TRADE_SERVICE: {
-        fetch: async (url, options) => {
-          return new Response(JSON.stringify({ success: true }), { status: 200 });
-        }
-      }
-    };
+describe("Worker", () => {
+  const mockEnv = {
+    KV: { get: () => null, put: () => Promise.resolve() },
+    SERVICE: { fetch: () => Promise.resolve(new Response("OK")) }
+  };
 
-    // Test logic here
+  test("should process request", async () => {
+    // Test logic
   });
 });
 ```
 
+### Service Bindings
+
+Mock internal service calls:
+
+```typescript
+TRADE_SERVICE: {
+  fetch: async (url, options) => {
+    return new Response(JSON.stringify({ success: true }), { status: 200 });
+  }
+}
+```
+
+### KV Bindings
+
+Mock KV namespace:
+
+```typescript
+CONFIG_KV: {
+  get: vi.fn().mockResolvedValue(null),
+  put: vi.fn().mockResolvedValue(undefined)
+}
+```
+
+## Local Development
+
+Start local dev server:
+
+```bash
+bunx wrangler dev --port 8787
+```
+
+With all workers, use the management script:
+
+
+```bash
+bun run scripts/manage.ts workers dev hoox
+```
+
+## Wrangler Configuration
+
+Workers use either `wrangler.toml` or `wrangler.jsonc`:
+
+- Use `bunx wrangler` rather than global `wrangler`
+- TypeScript is handled automatically by Bun
+
 ## Next Steps
 
-- [Local Development](local-dev.md)
+- [Testing](testing.md)
 - [Debugging](debugging.md)
-
----
-
-*Cloudflare® and the Cloudflare logo are trademarks and/or registered trademarks of Cloudflare, Inc. in the United States and other jurisdictions.*
+- [Local Development](local-dev.md)
