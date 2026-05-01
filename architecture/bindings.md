@@ -7,6 +7,8 @@ This document provides a comprehensive reference for all bindings, environment v
 - [Secrets & Environment Variables](#secrets--environment-variables)
 - [Service Bindings](#service-bindings)
 - [KV Namespace Bindings](#kv-namespace-bindings)
+- [Queue Bindings](#queue-bindings)
+- [Durable Object Bindings](#durable-object-bindings)
 - [R2 Bucket Bindings](#r2-bucket-bindings)
 - [D1 Database Bindings](#d1-database-bindings)
 - [AI Bindings](#ai-bindings)
@@ -23,7 +25,6 @@ This document provides a comprehensive reference for all bindings, environment v
 | `TELEGRAM_SECRET_TOKEN`   | Secret | telegram-worker                     | Webhook verification token for Telegram                        |
 | `WEBHOOK_API_KEY_BINDING` | Secret | hoox                                | API key for webhook endpoints                                  |
 | `ADMIN_API_KEY_BINDING`   | Secret | hoox                                | Admin API authentication key                                   |
-| `HA_TOKEN_BINDING`        | Secret | hoox                                | Home Assistant authentication token                            |
 | `WALLET_PK_SECRET`        | Secret | web3-wallet-worker                  | Private key for Web3 wallet operations                         |
 | `WALLET_MNEMONIC_SECRET`  | Secret | web3-wallet-worker                  | Mnemonic phrase for wallet generation                          |
 | `MEXC_KEY_BINDING`        | Secret | trade-worker                        | MEXC exchange API key                                          |
@@ -44,7 +45,7 @@ This document provides a comprehensive reference for all bindings, environment v
 | `WEB3_WALLET_API`        | telegram-worker                  | web3-wallet-worker    | Access to wallet functionality          |
 | `TRADE_SERVICE`          | hoox                             | trade-worker          | Access to trading functionality         |
 | `TELEGRAM_SERVICE`       | hoox                             | telegram-worker       | Access to Telegram notification service |
-| `HOME_ASSISTANT_SERVICE` | hoox                             | home-assistant-worker | Access to Home Assistant service        |
+
 | `TELEGRAM_SERVICE`       | trade-worker, web3-wallet-worker | telegram-worker       | Access to Telegram notification service |
 | `D1_SERVICE`             | trade-worker                     | d1-worker             | Access to D1 database service           |
 | `WEB3_WALLET_WORKER`     | trade-worker                     | web3-wallet-worker    | Access to wallet functionality          |
@@ -56,6 +57,20 @@ This document provides a comprehensive reference for all bindings, environment v
 | `CONFIG_KV`   | telegram-worker, trade-worker | Store configuration data |
 | `SESSIONS_KV` | hoox                          | Store session data       |
 | `CONFIG_KV`   | hoox                          | Store configuration data |
+| `CONFIG_KV`   | dashboard (Pages)     | Store runtime settings   |
+
+## Queue Bindings
+
+| Binding        | Worker          | Queue Name         | Type      | Description                           |
+| -------------- | ---------------|------------------|----------| ------------------------------------ |
+| `TRADE_QUEUE` | hoox            | trade-execution | Producer | Sends trades for async processing      |
+| `TRADE_QUEUE` | trade-worker     | trade-execution | Consumer | Receives and processes queued trades  |
+
+## Durable Object Bindings
+
+| Binding              | Worker | Class Name         | Description                        |
+| --------------------- | ------ | ----------------| ---------------------------------- |
+| `IDEMPOTENCY_STORE` | hoox   | IdempotencyStore | Prevents duplicate trade requests |
 
 ## R2 Bucket Bindings
 
@@ -99,7 +114,6 @@ For local development with `wrangler dev`, the following service URLs are used:
 | Telegram Worker       | http://localhost:8790 | hoox, trade-worker, web3-wallet-worker |
 | Web3 Wallet Worker    | http://localhost:8792 | trade-worker                           |
 | Trade Worker          | http://localhost:8788 | hoox                                   |
-| Home Assistant Worker | http://localhost:8791 | hoox                                   |
 
 ## Configuration
 

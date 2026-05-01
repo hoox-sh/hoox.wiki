@@ -10,16 +10,36 @@
 
 ## Step 1: Clone & Install
 
+### Option A: Install via CLI (Recommended)
+
 ```bash
-git clone --recurse-submodules https://github.com/jango-blockchained/hoox-setup.git
+# 1. Install the CLI globally
+bun add -g @jango-blockchained/hoox-cli
+
+# 2. Bootstrap the complete repository
+hoox clone hoox-setup
 cd hoox-setup
+
+# 3. Install dependencies
+bun install
+```
+
+### Option B: Install from Source
+
+```bash
+# 1. Clone the repository
+git clone --recursive https://github.com/jango-blockchained/hoox-setup.git hoox-setup
+cd hoox-setup
+
+# 2. Install dependencies
 bun install
 ```
 
 ## Step 2: Initialize
 
 ```bash
-bun run scripts/manage.ts init
+hoox config setup
+hoox init
 ```
 
 Follow the wizard prompts:
@@ -37,13 +57,13 @@ Follow the wizard prompts:
 echo "YOUR_API_KEY" > .keys/local_keys.env
 
 # Upload to Cloudflare®
-bun run scripts/manage.ts secrets update-cf WEBHOOK_API_KEY hoox
+hoox secrets update-cf WEBHOOK_API_KEY_BINDING hoox
 ```
 
 ## Step 4: Deploy
 
 ```bash
-bun run scripts/manage.ts workers deploy
+hoox workers deploy
 ```
 
 ## Step 5: Test

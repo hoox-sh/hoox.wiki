@@ -10,21 +10,40 @@
 | Git                | ≥2.40   | `apt install git`                       |
 | Cloudflare® Account | -       | [Sign up](https://dash.cloudflare.com/) |
 
-## Step 1: Clone Repository
+## Step 1: Bootstrap Repository
+
+### Option A: Install via CLI (Recommended)
+
+We recommend installing the `@jango-blockchained/hoox-cli` globally to bootstrap your environment seamlessly without dealing with git submodules manually:
 
 ```bash
-# Clone with submodules (recommended)
-git clone --recurse-submodules https://github.com/jango-blockchained/hoox-setup.git
-cd hoox-setup
+# 1. Install the CLI globally
+# Recommended
+bun add -g @jango-blockchained/hoox-cli
 
-# Or if already cloned without submodules:
-git submodule update --init --recursive
+# Alternatives
+npm install -g @jango-blockchained/hoox-cli
+
+# 2. Download the repo and properly initialize all submodules
+hoox clone my-hoox-app
+cd my-hoox-app
 ```
 
-## Step 2: Install Dependencies
+### Option B: Install from Source
+
+If you prefer a traditional git workflow, you can clone the repository directly. Be sure to use the `--recursive` flag to fetch all submodules:
+
+```bash
+# 1. Clone the repository with all submodules
+git clone --recursive https://github.com/jango-blockchained/hoox-setup.git my-hoox-app
+cd my-hoox-app
+```
+
+## Step 2: Install Dependencies & Configs
 
 ```bash
 bun install
+hoox config setup
 ```
 
 ## Step 3: Configure Cloudflare®
@@ -32,51 +51,56 @@ bun install
 ### Option A: Interactive Wizard
 
 ```bash
-bun run scripts/manage.ts init
+hoox init
 ```
 
 This wizard will:
 
 1. Check dependencies (bun, wrangler)
 2. Prompt for Cloudflare® credentials
-3. Enable workers in config.toml
+3. Enable workers in workers.jsonc
 4. Create required secrets
 5. Deploy workers
 
 ### Option B: Manual Configuration
 
-Create `config.toml`:
+Create `workers.jsonc`:
 
-```toml
-[global]
-cloudflare_api_token = "cfut_..."
-cloudflare_account_id = "your-account-id"
-subdomain_prefix = "your-prefix"
-
-[workers.hoox]
-enabled = true
-path = "workers/hoox"
-secrets = ["WEBHOOK_API_KEY"]
-```
+```jsonc
+{
+  "global": {
+    "cloudflare_api_token": "cfut_...",
+    "cloudflare_account_id": "your-account-id",
+    "cloudflare_secret_store_id": "your-secret-store-id",
+    "subdomain_prefix": "your-prefix"
+  },
+  "workers": {
+    "hoox": {
+      "enabled": true,
+      "path": "workers/hoox",
+      "secrets": ["WEBHOOK_API_KEY_BINDING", "INTERNAL_KEY_BINDING"]
+    }
+  }
+}
 
 ## Step 4: Create Secrets
 
 ```bash
 # Generate a secure API key
-bun run scripts/manage.ts keys generate WEBHOOK_API_KEY
+hoox keys generate WEBHOOK_API_KEY_BINDING
 
 # Upload to Cloudflare®
-bun run scripts/manage.ts secrets update-cf WEBHOOK_API_KEY hoox
+hoox secrets update-cf WEBHOOK_API_KEY_BINDING hoox
 ```
 
 ## Step 5: Deploy Workers
 
 ```bash
 # Deploy all enabled workers
-bun run scripts/manage.ts workers deploy
+hoox workers deploy
 
 # Or deploy specific worker
-bun run scripts/manage.ts workers deploy hoox
+hoox workers deploy hoox
 ```
 
 ## Verification
@@ -86,7 +110,7 @@ bun run scripts/manage.ts workers deploy hoox
 bun test
 
 # Check worker status
-bun run scripts/manage.ts workers status
+hoox workers status
 ```
 
 ## 🆘 Troubleshooting
@@ -106,7 +130,7 @@ wrangler login
 ### Missing Secrets
 
 ```bash
-bun run scripts/manage.ts workers setup
+hoox workers setup
 ```
 
 ## Next Steps
