@@ -2,6 +2,7 @@
 title: "Hoox Trading System — Complete Setup & Operations Guide"
 description: "**Version:** 2.0.0"
 ---
+
 # Hoox Trading System — Complete Setup & Operations Guide
 
 > **Version:** 2.0.0  
@@ -36,18 +37,18 @@ description: "**Version:** 2.0.0"
 
 Hoox is an edge-deployed cryptocurrency trading system built on Cloudflare Workers. It consists of:
 
-| Layer             | Components                                                                        |
-| ----------------- | --------------------------------------------------------------------------------- |
-| **Gateway**       | `hoox` (webhook entrypoint, DO idempotency, KV-backed rate limiting)              |
-| **Execution**     | `trade-worker` (multi-exchange), `web3-wallet-worker` (DeFi)                      |
-| **Intelligence**  | `agent-worker` (AI risk manager, 5min cron, multi-provider AI gateway)            |
-| **Data**          | `d1-worker` (centralized D1 database service)                                     |
-| **Notifications** | `telegram-worker` (Telegram bot), `email-worker` (email signal parsing)           |
-| **Analytics**     | `analytics-worker` (Cloudflare Analytics Engine, cross-worker observability)       |
-| **Reporting**     | `report-worker` (Automated PDF reports via Browser Rendering, 2x daily cron)      |
-| **Dashboard**     | `workers/dashboard` (Next.js 16 + OpenNext on Cloudflare Workers)                 |
-| **CLI**           | `packages/cli` (management tool)                                                  |
-| **Shared**        | `packages/shared` (types, router, middleware, utilities)                          |
+| Layer             | Components                                                                   |
+| ----------------- | ---------------------------------------------------------------------------- |
+| **Gateway**       | `hoox` (webhook entrypoint, DO idempotency, KV-backed rate limiting)         |
+| **Execution**     | `trade-worker` (multi-exchange), `web3-wallet-worker` (DeFi)                 |
+| **Intelligence**  | `agent-worker` (AI risk manager, 5min cron, multi-provider AI gateway)       |
+| **Data**          | `d1-worker` (centralized D1 database service)                                |
+| **Notifications** | `telegram-worker` (Telegram bot), `email-worker` (email signal parsing)      |
+| **Analytics**     | `analytics-worker` (Cloudflare Analytics Engine, cross-worker observability) |
+| **Reporting**     | `report-worker` (Automated PDF reports via Browser Rendering, 2x daily cron) |
+| **Dashboard**     | `workers/dashboard` (Next.js 16 + OpenNext on Cloudflare Workers)            |
+| **CLI**           | `packages/cli` (management tool)                                             |
+| **Shared**        | `packages/shared` (types, router, middleware, utilities)                     |
 
 ### 1.2 Communication Flow
 
@@ -64,21 +65,21 @@ email-worker (cron) → trade-worker
 
 ### 1.3 Infrastructure Components
 
-| Service              | Instance Name      | Binding              | Used By                                           |
-| -------------------- | ------------------ | -------------------- | ------------------------------------------------- |
-| **D1 Database**      | `trade-data-db`    | `DB`                 | trade-worker, d1-worker, agent-worker             |
-| **KV Namespace**     | `CONFIG_KV`        | `CONFIG_KV`          | ALL workers + dashboard (config + rate limiter)   |
-| **KV Namespace**     | `SESSIONS_KV`      | `SESSIONS_KV`        | hoox                                              |
-| **R2 Bucket**        | `trade-reports`    | `REPORTS_BUCKET`     | trade-worker, report-worker                       |
-| **R2 Bucket**        | `hoox-system-logs` | `SYSTEM_LOGS_BUCKET` | trade-worker                                      |
-| **R2 Bucket**        | `user-uploads`     | `UPLOADS_BUCKET`     | telegram-worker                                   |
-| **Queue**            | `trade-execution`  | `TRADE_QUEUE`        | hoox (producer), trade-worker (consumer)          |
-| **Vectorize**        | `my-rag-index`     | `VECTORIZE_INDEX`    | hoox, trade-worker, telegram-worker               |
-| **Analytics Engine** | `hoox-analytics`   | (REST API)           | analytics-worker (cross-worker data collection)   |
-| **Durable Objects**  | `IdempotencyStore` | `IDEMPOTENCY_STORE`  | hoox (SQLite-backed, TTL+alarm cleanup)           |
-| **Browser Rendering**| —                  | (REST API)           | report-worker (PDF generation via CF API)         |
-| **AI**               | —                  | `AI`                 | hoox, trade-worker, telegram-worker, agent-worker |
-| **Smart Placement**  | —                  | (wrangler config)    | hoox, trade, agent, d1, telegram, report          |
+| Service               | Instance Name      | Binding              | Used By                                           |
+| --------------------- | ------------------ | -------------------- | ------------------------------------------------- |
+| **D1 Database**       | `trade-data-db`    | `DB`                 | trade-worker, d1-worker, agent-worker             |
+| **KV Namespace**      | `CONFIG_KV`        | `CONFIG_KV`          | ALL workers + dashboard (config + rate limiter)   |
+| **KV Namespace**      | `SESSIONS_KV`      | `SESSIONS_KV`        | hoox                                              |
+| **R2 Bucket**         | `trade-reports`    | `REPORTS_BUCKET`     | trade-worker, report-worker                       |
+| **R2 Bucket**         | `hoox-system-logs` | `SYSTEM_LOGS_BUCKET` | trade-worker                                      |
+| **R2 Bucket**         | `user-uploads`     | `UPLOADS_BUCKET`     | telegram-worker                                   |
+| **Queue**             | `trade-execution`  | `TRADE_QUEUE`        | hoox (producer), trade-worker (consumer)          |
+| **Vectorize**         | `my-rag-index`     | `VECTORIZE_INDEX`    | hoox, trade-worker, telegram-worker               |
+| **Analytics Engine**  | `hoox-analytics`   | (REST API)           | analytics-worker (cross-worker data collection)   |
+| **Durable Objects**   | `IdempotencyStore` | `IDEMPOTENCY_STORE`  | hoox (SQLite-backed, TTL+alarm cleanup)           |
+| **Browser Rendering** | —                  | (REST API)           | report-worker (PDF generation via CF API)         |
+| **AI**                | —                  | `AI`                 | hoox, trade-worker, telegram-worker, agent-worker |
+| **Smart Placement**   | —                  | (wrangler config)    | hoox, trade, agent, d1, telegram, report          |
 
 ---
 
@@ -173,7 +174,7 @@ hoox clone my-hoox-app
 CLOUDFLARE_API_TOKEN="cfut_..."
 CLOUDFLARE_ACCOUNT_ID="debc6545e63bea36be059cbc82d80ec8"
 CLOUDFLARE_SECRET_STORE_ID="48433bc559a943f09d9d6c622e188fd5"
-SUBDOMAIN_PREFIX="cryptolinx"
+SUBDOMAIN_PREFIX="hoox"
 
 # === INTERNAL AUTH KEYS ===
 D1_INTERNAL_KEY="<generate-secure-random-string>"
@@ -224,7 +225,7 @@ DASHBOARD_PASS=admin
     "cloudflare_api_token": "<USE_WRANGLER_SECRET_PUT>",
     "cloudflare_account_id": "debc6545e63bea36be059cbc82d80ec8",
     "cloudflare_secret_store_id": "48433bc559a943f09d9d6c622e188fd5",
-    "subdomain_prefix": "cryptolinx",
+    "subdomain_prefix": "hoox",
   },
   "workers": {
     "d1-worker": {
@@ -284,7 +285,7 @@ DASHBOARD_PASS=admin
     },
   },
   "dev": {
-    "runtime": "native" // "native" (wrangler) or "docker" (compose) — hoox dev start preference
+    "runtime": "native", // "native" (wrangler) or "docker" (compose) — hoox dev start preference
   },
 }
 ```
@@ -719,8 +720,8 @@ hoox workers update-internal-urls
 
 ### 8.1 Configuration Files
 
-| File                                   | Purpose                        |
-| -------------------------------------- | ------------------------------ |
+| File                                    | Purpose                        |
+| --------------------------------------- | ------------------------------ |
 | `workers/dashboard/next.config.ts`      | Next.js config (OpenNext init) |
 | `workers/dashboard/wrangler.jsonc`      | Worker deployment config       |
 | `workers/dashboard/open-next.config.ts` | OpenNext adapter config        |
@@ -748,10 +749,10 @@ hoox workers update-internal-urls
     },
   ],
   "vars": {
-    "D1_WORKER_URL": "https://d1-worker.cryptolinx.workers.dev",
-    "AGENT_SERVICE_URL": "https://agent-worker.cryptolinx.workers.dev",
-    "TRADE_SERVICE_URL": "https://trade-worker.cryptolinx.workers.dev",
-    "TELEGRAM_SERVICE_URL": "https://telegram-worker.cryptolinx.workers.dev",
+    "D1_WORKER_URL": "https://d1-worker.hoox.workers.dev",
+    "AGENT_SERVICE_URL": "https://agent-worker.hoox.workers.dev",
+    "TRADE_SERVICE_URL": "https://trade-worker.hoox.workers.dev",
+    "TELEGRAM_SERVICE_URL": "https://telegram-worker.hoox.workers.dev",
   },
 }
 ```
@@ -1198,7 +1199,7 @@ wrangler d1 export trade-data-db --output=backup-$(date +%Y%m%d).sql --remote
 
 | File               | Purpose                      | Required |
 | ------------------ | ---------------------------- | -------- |
-| `wrangler.jsonc`    | Central worker configuration | **Yes**  |
+| `wrangler.jsonc`   | Central worker configuration | **Yes**  |
 | `.env.local`       | Local environment variables  | **Yes**  |
 | `package.json`     | Root workspace manifest      | **Yes**  |
 | `bunfig.toml`      | Bun test configuration       | **Yes**  |
@@ -1221,8 +1222,8 @@ wrangler d1 export trade-data-db --output=backup-$(date +%Y%m%d).sql --remote
 
 ### 13.3 Dashboard Files
 
-| File                                   | Purpose                              |
-| -------------------------------------- | ------------------------------------ |
+| File                                    | Purpose                              |
+| --------------------------------------- | ------------------------------------ |
 | `workers/dashboard/next.config.ts`      | Next.js configuration                |
 | `workers/dashboard/wrangler.jsonc`      | Cloudflare Workers deployment config |
 | `workers/dashboard/open-next.config.ts` | OpenNext adapter configuration       |
